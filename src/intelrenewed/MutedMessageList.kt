@@ -12,7 +12,7 @@ import com.fs.starfarer.api.campaign.comm.IntelInfoPlugin
  * installed on game versions it was built against (see [MessageListSwap]); elsewhere the
  * after-the-fact sweep in [PopupMuter] does the job without the sound.
  */
-class MutedMessageList : com.fs.starfarer.campaign.comms.A() { // 0.98.5a-RC8 name (comms.oOOO in RC7)
+class MutedMessageList : com.fs.starfarer.campaign.comms.`super`() { // 0.98.5a-RC9 name (comms.A in RC8)
 
     override fun addMessage(
         intel: IntelInfoPlugin?,
