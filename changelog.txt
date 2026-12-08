@@ -1,3 +1,6 @@
+Version 1.0.5 (2026-12-08)
+- Fixed for the Starsector 0.98.5a RC10 hotfix: popups of hidden intel entries stay muted again.
+
 Version 1.0.4 (2026-12-08)
 - Fixed: selecting an intel entry could bring every hidden category button back. Clicking one of them then showed all categories as selected.
 
