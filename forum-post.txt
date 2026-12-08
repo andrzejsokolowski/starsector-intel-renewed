@@ -73,6 +73,10 @@ The UIFramework code by Starficz inside it keeps its own licence (LGPL-3.0).
 [/spoiler]
 
 [spoiler=Version log]
+1.0.4
+Fixed: selecting an intel entry could bring every hidden category button back. Clicking one of them then showed all categories as selected.
+1.0.3
+Fixed for the Starsector 0.98.5a RC9 hotfix: popups of hidden intel entries stay muted again.
 1.0.2
 Fixed for the Starsector 0.98.5a RC8 hotfix: popups of hidden intel entries no longer play their sound.
 1.0.1

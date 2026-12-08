@@ -240,8 +240,13 @@ object IntelScreenController {
         var identity = 0L
         for (it in items) identity = identity * 31 + System.identityHashCode(it)
         val selected = runCatching { (tags?.invoke("getSelected") as? Collection<*>)?.size }.getOrNull() ?: -1
+        // The game also rebuilds the category bar on its own, without touching the row list (selecting
+        // an entry does it). Every rebuild makes new button records, so the last one tells ours from
+        // the game's: without it the game's bar, hidden categories included, stayed on screen.
+        val bar = runCatching { tags?.invoke("getLastAddedTag") }.getOrNull()
+        val barIds = runCatching { (tags?.invoke("getAllTags") as? Collection<*>)?.size }.getOrNull() ?: -1
         return "${items.size}|$identity|${IntelPrefs.revision}|${EntryHides.revision}|" +
-            "${ViewState.searchText}|${ViewState.showHidden}|$selected"
+            "${ViewState.searchText}|${ViewState.showHidden}|$selected|${System.identityHashCode(bar)}|$barIds"
     }
 
     // --- Filtering -----------------------------------------------------------------------------

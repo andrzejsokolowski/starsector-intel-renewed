@@ -5,22 +5,23 @@ their popups, search the list. These instructions apply to this repository, incl
 opened without the parent mod workspace. The workspace `AGENTS.md` one folder up governs releases,
 packaging, Git identity and communication.
 
-## Notion
+## Venolio
 
-Tasks, history and test lists: the **Intel Renewed board** in Andrzej's Notion, under
-**Starsector mods** (`collection://c400652e-56af-4e2b-8c37-1781ec0b68fa`). Working rules and game
-API notes, including "Game API: the intel screen": **Claude Information**
-(`collection://7bf9b1d6-b9e5-4b62-87f1-757bbaa51919`), starting with "Start here: working on
-Starsector mods through Notion". Read the board before working, give every task a ticket (ticket
-ids start with IR) and keep it current. The Notion tools are deferred: load them with ToolSearch first.
+Tasks, history and test lists: the **Intel Renewed board** in the author's Venolio app (space Local
+files, page Starsector mods), database `02fe8ac7-5d1f-4c58-b6a6-0f687f0c8039`. Working rules and
+game API notes, including "Game API: the intel screen": **Claude Information** (database
+`403b0ef6-5c01-4432-a3d3-5e6384ec98c2`), starting with "Start here: working on Starsector mods
+through Venolio". Read the board before working, give every task a ticket (ticket ids start with IR)
+and keep it current. Venolio shows no ticket numbers yet, so find a ticket by its title. Notion is
+no longer used (since 2026-12-08). The Venolio tools (`mcp__venolio__*`) are deferred: load them
+with ToolSearch first.
 
-Update the board during the work, not only at release time. Before changing files, put the
-message on its ticket: a new request gets a new ticket (In progress), and a problem Andrzej
-reports on Needs Human Test work moves that ticket to Changes Requested with the notes quoted.
-Before ending the turn, update the ticket's body (What was done, How, Commits, Test list) and
-its Status, Version and End date. Read the board with `notion-query-data-sources` mode `view`
-on `view://3fd20ca7-5d20-81ac-866b-000c55704268` or `notion-fetch` a ticket. SQL and rows mode share a
-small quota that runs out. The workspace `AGENTS.md` has the full routine.
+Update the board during the work, not only at release time. Before changing files, put the message
+on its ticket: a new request gets a new ticket (In progress), and a problem the author reports on
+Needs Human Test work moves that ticket to Changes Requested with the notes quoted. Before ending
+the turn, update the ticket's body (What was done, How, Commits, Test list) and its Status, Version
+and End date. Read the board with `query_database` on the database id above, and open a ticket with
+`fetch` or `get_page`. The workspace `AGENTS.md` has the full routine.
 
 ## Essentials
 
