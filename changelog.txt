@@ -1,3 +1,6 @@
+Version 1.0.6 (2026-12-10)
+- Now lists Starsector 0.98.5a-RC10 as its game version.
+
 Version 1.0.5 (2026-12-08)
 - Fixed for the Starsector 0.98.5a RC10 hotfix: popups of hidden intel entries stay muted again.
 
