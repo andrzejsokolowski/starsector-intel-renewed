@@ -509,7 +509,13 @@ object IntelScreenController {
         val kindBtn = hideKindBtn ?: return
         val sel = selectedIntel(panel)
         val enabled = sel != null
-        runCatching { entryBtn.isEnabled = enabled; kindBtn.isEnabled = enabled }
+        // Only on a change: the game's setEnabled(false) marks the button's hover state as unknown,
+        // so the next mouse move over it counts as a fresh hover and plays the hover sound. Done every
+        // frame, that sound repeated for as long as the cursor moved over a disabled button.
+        runCatching {
+            if (entryBtn.isEnabled != enabled) entryBtn.isEnabled = enabled
+            if (kindBtn.isEnabled != enabled) kindBtn.isEnabled = enabled
+        }
         val entryText = if (sel != null && EntryHides.isHidden(sel)) TEXT_UNHIDE_ENTRY else TEXT_HIDE_ENTRY
         val kindText = if (sel != null && IntelPrefs.isKindHidden(IntelKinds.kindId(sel))) TEXT_UNHIDE_KIND else TEXT_HIDE_KIND
         if (entryText != lastHideEntryText) { lastHideEntryText = entryText; runCatching { entryBtn.text = entryText } }
