@@ -4,7 +4,7 @@ ir_mute_popups,Silence popups of hidden entries,Boolean,true,,"When on, an entry
 ir_right_click_hiding,Right-click hiding in the list,Boolean,true,,"With this on, [Shift + right-click] on a row in the intel list hides that one entry, and [Ctrl + right-click] hides every entry of the same kind. Turn it off if it clashes with another mod.",,,Behaviour
 ,,,,,,,,
 ir_header_appearance,Appearance Header,Header,Customize window,,,,,Appearance
-ir_border_color,Outline colour,Color,#80ccff,,"Colour of the outline drawn around the Customize window and the search strip on the intel screen.",,,Appearance
+ir_border_color,Outline color,Color,#80ccff,,"Color of the outline drawn around the Customize window and the search strip on the intel screen.",,,Appearance
 ir_panel_opacity,Background opacity,Double,0.92,,"How solid the Customize window's black background is. [0] is fully transparent, [1] is fully opaque.",0,1,Appearance
 ,,,,,,,,
 ir_header_prefs,Preferences Header,Header,Saved preferences,,,,,Preferences

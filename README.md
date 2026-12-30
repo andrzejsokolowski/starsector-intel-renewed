@@ -44,7 +44,7 @@ Hidden kinds and categories are stored **once per installation**, in
 ## Settings
 
 Configurable through LunaLib's settings menu (`Shift+F2` in the campaign): whether hidden entries
-also lose their popups, the outline colour and opacity of the Customize window, and a switch to
+also lose their popups, the outline color and opacity of the Customize window, and a switch to
 wipe every saved preference.
 
 ## Requirements
@@ -53,6 +53,6 @@ LazyLib and LunaLib.
 
 ## Licensing
 
-The mod's own code is released under the MIT licence. The `intelrenewed.uiframework` package is
-Starficz's UIFramework (from Refit Filters), used under the LGPL-3.0-only licence; its source is in
+The mod's own code is released under the MIT license. The `intelrenewed.uiframework` package is
+Starficz's UIFramework (from Refit Filters), used under the LGPL-3.0-only license; its source is in
 this repository.

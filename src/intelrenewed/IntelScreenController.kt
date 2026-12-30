@@ -23,6 +23,7 @@ import intelrenewed.uiframework.Tooltip
 import intelrenewed.uiframework.bottom
 import intelrenewed.uiframework.drawBorder
 import intelrenewed.uiframework.getChildrenCopy
+import intelrenewed.uiframework.getFontPath
 import intelrenewed.uiframework.left
 import intelrenewed.uiframework.onClick
 import intelrenewed.uiframework.playSound
@@ -64,6 +65,11 @@ object IntelScreenController {
     private const val TEXT_UNHIDE_ENTRY = "Unhide this entry"
     private const val TEXT_HIDE_KIND = "Hide all like this"
     private const val TEXT_UNHIDE_KIND = "Unhide all like this"
+
+    private const val TEXT_SHOW_HIDDEN = "Show hidden"
+
+    /** What a button needs around its text: the cut corners. */
+    private const val BUTTON_TEXT_PAD = 16f
 
     private var boundPanel: UIPanelAPI? = null
     private var boundList: Any? = null
@@ -415,13 +421,14 @@ object IntelScreenController {
         val bright = Misc.getBrightPlayerColor()
 
         // Leave the game's own STARSCAPE / SHOW FUEL RANGE buttons alone: start right of them.
-        var occupiedRight = mapComp.left + 300f
+        var gameButtonsRight = 0f
         forEachDescendant(mapComp) { c ->
             val t = runCatching { c.invoke("getText") as? String }.getOrNull()
             if (t != null && (t.contains("fuel", true) || t.contains("starscape", true))) {
-                occupiedRight = maxOf(occupiedRight, c.right)
+                gameButtonsRight = maxOf(gameButtonsRight, c.right)
             }
         }
+        val occupiedRight = if (gameButtonsRight > 0f) gameButtonsRight else mapComp.left + 300f
 
         val stripY = (panel.top - mapComp.top).coerceAtLeast(0f) + 6f
 
@@ -485,8 +492,11 @@ object IntelScreenController {
             }
 
             // Row 2: act on the selected entry, and the momentary reveal.
-            val thirdW = (inner - 2f * gap) / 3f
-            hideEntryBtn = Button(TEXT_HIDE_ENTRY, base, bg, width = thirdW, height = ROW_H, font = Font.VICTOR_14) {
+            // Each button has room for the longer of the texts it can show.
+            val (buttonFont, widths) = buttonRow(inner - 2f * gap,
+                listOf(TEXT_UNHIDE_ENTRY, TEXT_UNHIDE_KIND, TEXT_SHOW_HIDDEN))
+            val (entryW, kindW, showW) = widths
+            hideEntryBtn = Button(TEXT_HIDE_ENTRY, base, bg, width = entryW, height = ROW_H, font = buttonFont) {
                 position.inTL(pad, row2)
                 onClick { selectedIntel(panel)?.let { toggleEntryHidden(it) } }
             }
@@ -495,8 +505,8 @@ object IntelScreenController {
                     "Turn on Show hidden to see it again and press the button once more to bring it back.", 0f)
                 addPara("Shortcut: Shift + right-click any row in the list.", Misc.getGrayColor(), 4f)
             }
-            hideKindBtn = Button(TEXT_HIDE_KIND, base, bg, width = thirdW, height = ROW_H, font = Font.VICTOR_14) {
-                position.inTL(pad + thirdW + gap, row2)
+            hideKindBtn = Button(TEXT_HIDE_KIND, base, bg, width = kindW, height = ROW_H, font = buttonFont) {
+                position.inTL(pad + entryW + gap, row2)
                 onClick { selectedIntel(panel)?.let { toggleKindHidden(it) } }
             }
             (hideKindBtn as UIComponentAPI).Tooltip(TooltipMakerAPI.TooltipLocation.BELOW, 300f) {
@@ -504,8 +514,8 @@ object IntelScreenController {
                     "every Simulator Update - now and in every other save. Undo it here or in Customize.", 0f)
                 addPara("Shortcut: Ctrl + right-click any row in the list.", Misc.getGrayColor(), 4f)
             }
-            showHiddenBox = AreaCheckbox("Show hidden", base, bg, bright, thirdW, ROW_H, font = Font.VICTOR_14) {
-                position.inTL(pad + 2f * (thirdW + gap), row2)
+            showHiddenBox = AreaCheckbox(TEXT_SHOW_HIDDEN, base, bg, bright, showW, ROW_H, font = buttonFont) {
+                position.inTL(pad + entryW + gap + kindW + gap, row2)
                 isChecked = ViewState.showHidden
                 onClick { ViewState.showHidden = isChecked }
             }
@@ -517,6 +527,23 @@ object IntelScreenController {
         }.apply {
             position.inTL(leftScreen - panel.left, stripY)
         }
+    }
+
+    /**
+     * The font and the widths for a row of buttons with [texts], [total] wide without the gaps. With the
+     * game's UI scaling turned up the strip is narrow, and the texts then get the small font the game's
+     * own buttons over the map have. Equal widths if every text fits, else room by the length of the text.
+     */
+    private fun buttonRow(total: Float, texts: List<String>): Pair<Font, List<Float>> {
+        fun needs(font: Font) = texts.map {
+            Global.getSettings().computeStringWidth(it, getFontPath(font)) + BUTTON_TEXT_PAD
+        }
+        val font = if (needs(Font.VICTOR_14).sum() <= total) Font.VICTOR_14 else Font.VICTOR_10
+        val needed = needs(font)
+        val equal = total / texts.size
+        if (needed.max() <= equal) return font to texts.map { equal }
+        val spare = (total - needed.sum()) / texts.size
+        return font to needed.map { it + spare }
     }
 
     private fun drawStripBackground(l: Float, b: Float, r: Float, t: Float, alpha: Float) {

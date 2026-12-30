@@ -189,11 +189,11 @@ object CustomizePanel {
             Text("CUSTOMIZE INTEL SCREEN", Font.VICTOR_14, bright) { position.inTL(x, y + 4f) }
             y += 34f
 
-            Text(summaryLine(), Font.VICTOR_14, gray) { position.inTL(x, y) }
+            Text(summaryLine(), color = gray) { position.inTL(x, y) }
             y += 18f
             Text("In the list: Shift + right-click hides one entry, Ctrl + right-click hides every entry " +
                 "of that kind. These work even when the search strip is out of the way.",
-                Font.VICTOR_14, gray) { position.inTL(x, y) }
+                color = gray) { position.inTL(x, y) }
             y += 22f
 
             // Switches and the big red button.
