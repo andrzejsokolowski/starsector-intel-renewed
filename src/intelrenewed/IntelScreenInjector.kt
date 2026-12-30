@@ -10,6 +10,7 @@ import com.fs.state.AppDriver
 import intelrenewed.uiframework.ReflectionUtils.getMethodsMatching
 import intelrenewed.uiframework.ReflectionUtils.invoke
 import intelrenewed.uiframework.getChildrenCopy
+import intelrenewed.uiframework.parent
 
 /**
  * Watches the campaign core UI and, while the intel tab is open, hands its list screen to
@@ -21,6 +22,9 @@ import intelrenewed.uiframework.getChildrenCopy
  */
 class IntelScreenInjector : EveryFrameScript {
 
+    /** The intel tab, while it is open and still on the screen. */
+    private var found: UIComponentAPI? = null
+
     override fun isDone(): Boolean = false
     override fun runWhilePaused(): Boolean = true
 
@@ -29,6 +33,7 @@ class IntelScreenInjector : EveryFrameScript {
         val ui = sector.campaignUI ?: return
         if (ui.currentCoreTab != CoreUITabId.INTEL) {
             IntelScreenController.notifyTabClosed()
+            found = null
             return
         }
 
@@ -40,7 +45,11 @@ class IntelScreenInjector : EveryFrameScript {
             (if (dialog != null) dialog.invoke("getCoreUI") else state.invoke("getCore")) as? UIPanelAPI
         }.getOrNull() ?: return
 
-        val intelTab = findDescendant(core) { it.hasMethod(MARKER_METHOD) } ?: return
+        // Found once for each time the tab is open: the whole screen is a lot to search every frame.
+        val intelTab = found?.takeIf { it.isUnder(core) }
+            ?: findDescendant(core) { it.hasMethod(MARKER_METHOD) }
+            ?: return
+        found = intelTab
         val events = runCatching { intelTab.invoke("getEventsPanel") as? UIPanelAPI }.getOrNull() ?: return
         runCatching { IntelScreenController.process(events) }
             .onFailure { IntelScreenController.reportFailure(it) }
@@ -49,6 +58,17 @@ class IntelScreenInjector : EveryFrameScript {
     companion object {
         /** Unique to the intel tab among core UI panels; survives obfuscation. */
         private const val MARKER_METHOD = "getEventsPanel"
+
+        /** Whether this component still hangs under [root]: a rebuilt screen leaves the old one loose. */
+        private fun UIComponentAPI.isUnder(root: UIComponentAPI): Boolean {
+            var at: UIComponentAPI? = this
+            var steps = 0
+            while (at != null && steps++ < 32) {
+                if (at === root) return true
+                at = runCatching { at?.parent }.getOrNull()
+            }
+            return false
+        }
 
         fun UIComponentAPI.hasMethod(name: String): Boolean = getMethodsMatching(name).isNotEmpty()
 

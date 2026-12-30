@@ -57,6 +57,9 @@ object IntelScreenController {
     private const val ROW_H = 22f
     private const val STRIP_PAD = 4f
 
+    /** Nanoseconds without a new letter before the search is applied: it rebuilds the whole list. */
+    private const val TYPING_PAUSE = 250_000_000L
+
     private const val TEXT_HIDE_ENTRY = "Hide this entry"
     private const val TEXT_UNHIDE_ENTRY = "Unhide this entry"
     private const val TEXT_HIDE_KIND = "Hide all like this"
@@ -64,9 +67,15 @@ object IntelScreenController {
 
     private var boundPanel: UIPanelAPI? = null
     private var boundList: Any? = null
+    /** The category bar of [boundPanel]. The game makes it together with the row list. */
+    private var boundTags: Any? = null
     private var lastSignature = ""
     private var lastInputs = ""
     private var pendingScrollY: Float? = null
+
+    /** What the search box said last frame, and when that last changed. */
+    private var typedText = ""
+    private var typedAt = 0L
 
     /** Invisible full-panel layer that catches the right-click hiding gestures on the rows. It never
      *  consumes anything but its own two gestures, so normal clicking is untouched. */
@@ -96,7 +105,11 @@ object IntelScreenController {
         // The search box is the source of truth for the search text while it exists.
         searchField?.let { f ->
             val t = runCatching { f.text }.getOrNull() ?: ""
-            if (t != ViewState.searchText) ViewState.searchText = t
+            if (t != typedText) {
+                typedText = t
+                typedAt = System.nanoTime()
+            }
+            if (t != ViewState.searchText && System.nanoTime() - typedAt >= TYPING_PAUSE) ViewState.searchText = t
         }
 
         // Our own inputs changed (a hide/unhide, the search text, the reveal toggle): rows we removed
@@ -109,7 +122,8 @@ object IntelScreenController {
                 .onFailure { log.error("Intel Renewed: could not ask the game to rebuild the intel list.", it) }
         }
 
-        val tags = findTags(panel)
+        // Looked up once per panel: the search goes through every row of the list before it gets there.
+        val tags = boundTags ?: findTags(panel)?.also { boundTags = it }
         val sig = signature(list, tags)
         if (sig != lastSignature) {
             applyFilter(panel, list, tags)
@@ -154,6 +168,8 @@ object IntelScreenController {
     }
 
     private fun removeStrip(panel: UIPanelAPI) {
+        // The next box starts with the search text, so letters typed a moment ago must be in it.
+        searchField?.let { f -> runCatching { f.text }.getOrNull()?.let { ViewState.searchText = it } }
         strip?.let { runCatching { panel.removeComponent(it) } }
         strip = null
         searchField = null
@@ -185,6 +201,7 @@ object IntelScreenController {
         if (boundPanel == null && boundList == null) return
         boundPanel = null
         boundList = null
+        boundTags = null
         lastSignature = ""
         strip = null
         searchField = null
@@ -214,6 +231,8 @@ object IntelScreenController {
     private fun bind(panel: UIPanelAPI, list: Any) {
         boundPanel = panel
         boundList = list
+        boundTags = null
+        typedText = ViewState.searchText
         lastSignature = ""
         strip = null
         searchField = null
@@ -265,10 +284,15 @@ object IntelScreenController {
         }
         if (toRemove.isNotEmpty()) {
             runCatching {
+                // Closing the gaps puts every row back one by one. Before the layout is switched on
+                // again, or each of them lays out the whole list.
                 list.invoke("suspendRecompute")
-                for (item in toRemove) list.invoke("removeItem", item)
-                list.invoke("resumeRecompute")
-                list.invoke("collapseEmptySlots", true)
+                try {
+                    for (item in toRemove) list.invoke("removeItem", item)
+                    list.invoke("collapseEmptySlots", true)
+                } finally {
+                    list.invoke("resumeRecompute")
+                }
             }.onFailure { log.error("Intel Renewed: could not remove rows from the intel list.", it) }
         }
         runCatching { pruneMapIcons(panel) }.onFailure { log.warn("Intel Renewed: could not prune map icons.", it) }

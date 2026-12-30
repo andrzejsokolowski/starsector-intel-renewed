@@ -1,3 +1,7 @@
+Version 1.0.8 (2026-12-30)
+- The Intel screen does less work with many entries, when it opens and when you hide a category.
+- Search waits until you stop typing for a moment, instead of searching again on every letter.
+
 Version 1.0.7 (2026-12-14)
 - Fixed: hovering over the "Hide this entry" and "Hide all like this" buttons with no entry selected played the button sound over and over.
 
